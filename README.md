@@ -16,6 +16,7 @@ Dokumentasi ini mencatat fitur yang benar-benar tersedia di source code dan bran
 | 9 | Pengujian Flutter | Unit test, widget test, serta pengujian dengan fake service dan mock platform channel | [Branch pertemuan-9](https://github.com/Kentuckuy/PMPL_025/tree/pertemuan-9) |
 | 10 | Platform Channel | Komunikasi Flutter–Android untuk membaca baterai dan menampilkan Toast native | [Branch pertemuan-10](https://github.com/Kentuckuy/PMPL_025/tree/pertemuan-10) |
 | 11 | Build & Deploy Android | Ikon aplikasi, versioning, signing keystore, build APK/AAB, dan instalasi release | [Branch pertemuan-11](https://github.com/Kentuckuy/PMPL_025/tree/pertemuan-11) |
+| 12 | Animasi Flutter: implicit, eksplisit, dan Hero | Tiga contoh mandiri `AnimatedContainer`, `AnimationController`/`Tween`, dan transisi Hero antarhalaman | [Branch pertemuan-12](https://github.com/Kentuckuy/PMPL_025/tree/pertemuan-12) |
 
 Tabel di atas hanya mencantumkan materi yang memiliki implementasi atau arsip branch di repositori ini. Materi pertemuan lain dapat ditambahkan setelah kode atau dokumentasinya tersedia.
 
@@ -66,6 +67,9 @@ lib/
 │   ├── login_screen.dart             # Form login dan registrasi
 │   ├── note_editor_dialog.dart       # Dialog tambah/edit catatan
 │   └── platform_channel_screen.dart  # Demo fitur native Android
+├── contoh_1_implicit.dart            # Animasi implicit dengan AnimatedContainer
+├── contoh_2_eksplisit.dart           # Animasi eksplisit dengan controller dan Tween
+├── contoh_3_hero.dart                # Animasi Hero antarhalaman
 ├── services/
 │   ├── api_service.dart              # Klien Dio untuk API Reqres
 │   ├── auth_service.dart             # Layanan Firebase Authentication
@@ -187,6 +191,24 @@ flutter install --release
 Hubungkan emulator atau perangkat Android sebelum menjalankan `flutter install --release`. Periksa ikon dan aplikasi setelah terpasang. Untuk setiap unggahan baru, naikkan angka setelah `+` pada `version` di `pubspec.yaml`. Google Play menggunakan AAB; alur praktik yang disarankan adalah membuat aplikasi dan listing, unggah AAB ke Internal Testing, lalu promosikan ke Production setelah peninjauan.
 
 Aplikasi yang terpasang tetap memerlukan internet untuk autentikasi dan sinkronisasi Firestore. Untuk distribusi publik, pastikan build ditandatangani dengan keystore rilis yang benar dan jangan gunakan fallback debug signing.
+
+### Pertemuan 12 — Animasi Flutter
+
+Materi ini membandingkan animasi implicit dan eksplisit serta menunjukkan Hero sebagai transisi elemen bersama. Setiap contoh adalah aplikasi mandiri dan dapat dijalankan langsung dari root repositori:
+
+```powershell
+flutter run -t lib\contoh_1_implicit.dart
+flutter run -t lib\contoh_2_eksplisit.dart
+flutter run -t lib\contoh_3_hero.dart
+```
+
+- **Implicit:** ketuk kotak pada `contoh_1_implicit.dart`. Perubahan ukuran (120 ke 200), warna, dan radius pada `AnimatedContainer` dihaluskan framework selama 400 ms setelah `setState`.
+- **Eksplisit:** tekan tombol pada `contoh_2_eksplisit.dart` untuk menjalankan bintang dari skala 0,5 ke 1,2. Contoh memakai `SingleTickerProviderStateMixin`, membuat `AnimationController` di `initState`, menjalankan `_controller.forward(from: 0)`, dan membuang controller di `dispose`.
+- **Hero:** tekan tombol pada `contoh_3_hero.dart` untuk memindahkan bola basket berukuran 64 ke 128 melalui dua `Hero` dengan tag `bola-mini` yang sama. `PageRouteBuilder` juga memudarkan halaman tujuan.
+
+Hero merupakan pola shared element tersendiri. Tag harus unik untuk setiap pasangan halaman; controller eksplisit perlu menggunakan `vsync: this` dengan `SingleTickerProviderStateMixin` dan selalu di-dispose. Pada pengujian, animasi yang memakai `repeat()` tidak selesai sendiri, sehingga gunakan `pump(Duration)` alih-alih `pumpAndSettle()`.
+
+Referensi: [Implicit animations](https://docs.flutter.dev/ui/animations/implicit-animations), [Hero animations](https://docs.flutter.dev/ui/animations/hero-animations), dan [Animations in Flutter](https://docs.flutter.dev/ui/animations).
 
 ## Pengujian dan Analisis
 
